@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Credit Card Fraud Detection</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f3f6fa;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 700px;
+        margin: 50px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+        color: #333;
+    }
+
+    label {
+        font-weight: bold;
+        color: #444;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0 16px 0;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+
+    button {
+        width: 100%;
+        background: #0066ff;
+        padding: 12px;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #0046b8;
+    }
+
+    .result {
+        margin-top: 25px;
+        padding: 15px;
+        font-size: 18px;
+        text-align: center;
+        border-radius: 8px;
+        display: none;
+    }
+
+    .success {
+        background: #d7ffd7;
+        color: #0a7a0a;
+        border: 1px solid #0a7a0a;
+    }
+
+    .error {
+        background: #ffd6d6;
+        color: #a30000;
+        border: 1px solid #a30000;
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>💳 Credit Card Fraud Detection</h2>
+    <p>Enter transaction details below to predict fraud probability.</p>
+
+    <form id="fraudForm">
+
+        <label>Time</label>
+        <input type="number" step="any" id="Time" required>
+
+        <label>Amount</label>
+        <input type="number" step="any" id="Amount" required>
+
+        <label>V1</label>
+        <input type="number" step="any" id="V1" required>
+
+        <label>V2</label>
+        <input type="number" step="any" id="V2" required>
+
+        <label>V3</label>
+        <input type="number" step="any" id="V3" required>
+
+        <label>V4</label>
+        <input type="number" step="any" id="V4" required>
+
+        <label>V5</label>
+        <input type="number" step="any" id="V5" required>
+
+        <!-- Add more fields if you want all V1-V28 -->
+        
+        <button type="button" onclick="predictFraud()">Predict</button>
+    </form>
+
+    <div id="resultBox" class="result"></div>
+</div>
+
+<script>
+    function predictFraud() {
+        let data = {
+            Time: parseFloat(document.getElementById("Time").value),
+            Amount: parseFloat(document.getElementById("Amount").value),
+            V1: parseFloat(document.getElementById("V1").value),
+            V2: parseFloat(document.getElementById("V2").value),
+            V3: parseFloat(document.getElementById("V3").value),
+            V4: parseFloat(document.getElementById("V4").value),
+            V5: parseFloat(document.getElementById("V5").value)
+        };
+
+        fetch("http://127.0.0.1:5000/predict", {   // Flask backend URL
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            let resultBox = document.getElementById("resultBox");
+            resultBox.style.display = "block";
+
+            if (result.prediction === 1) {
+                resultBox.className = "result error";
+                resultBox.innerHTML = "⚠️ Fraud Detected! Probability: " + result.probability;
+            } else {
+                resultBox.className = "result success";
+                resultBox.innerHTML = "✔️ Genuine Transaction. Fraud Probability: " + result.probability;
+            }
+        })
+        .catch(error => console.log(error));
+    }
+</script>
+
+</body>
+</html>
